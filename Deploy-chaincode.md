@@ -67,7 +67,7 @@ result=$(peer chaincode list -C mychannel --instantiated | grep $CHAINCODENAME)
 if [ -n "$result" ]; then                                                                                                             
   peer chaincode upgrade -n $CHAINCODENAME -v $CHAINCODEVERSION -c '{"Args":["init","1"]}' -C $CHANNELNAME $ORDERER_CONN_ARGS -P "OR ('org0MSP.member', 'org1MSP.member', 'org2MSP.member')"
 else                                                                                                                                  
-  peer chaincode instantiate -n $CHAINCODENAME -v $CHAINCODEVERSION -c '{"Args":["init","1"]}' -C $CHANNELNAME $ORDERER_CONN_ARGS -P "OR ('org0MSP.member', 'org1MSP.member' 'org2MSP.member'')"
+  peer chaincode instantiate -n $CHAINCODENAME -v $CHAINCODEVERSION -c '{"Args":["init","1"]}' -C $CHANNELNAME $ORDERER_CONN_ARGS -P "OR ('org0MSP.member', 'org1MSP.member', 'org2MSP.member')"
 fi                                                                                                                                    
                                                                                                                                                                                                                           
 echo "Test Invoking"                                                                                                                                                                                                      
