@@ -157,3 +157,17 @@ peer chaincode invoke -n $CHAINCODENAME -c '{"Args":["set", "a", "30"]}' -C $CHA
 peer chaincode query -n $CHAINCODENAME -c '{"Args":["query","a"]}' -C $CHANNELNAME $ORDERER_CONN_ARGS
 
 ```
+
+New
+
+```bash
+export CHANNELNAME=mychannel;
+export CHAINCODENAME=echo_asset;
+export CHAINCODEVERSION=1.0
+export ORDERER_CA=/opt/gopath/src/github.com/hyperledger/fabric/peer/crypto/ordererOrganizations/example.com/orderers/orderer.example.com/msp/tlscacerts/tlsca.example.com-cert.pem
+export PEER0_ORG1_CA=/opt/gopath/src/github.com/hyperledger/fabric/peer/crypto/peerOrganizations/org1.example.com/peers/peer0.org1.example.com/tls/ca.crt
+export PEER0_ORG2_CA=/opt/gopath/src/github.com/hyperledger/fabric/peer/crypto/peerOrganizations/org2.example.com/peers/peer0.org2.example.com/tls/ca.crt
+export PEER0_ORG3_CA=/opt/gopath/src/github.com/hyperledger/fabric/peer/crypto/peerOrganizations/org3.example.com/peers/peer0.org3.example.com/tls/ca.crt
+peer chaincode install -n $CHAINCODENAME -v $CHAINCODEVERSION -l golang -p six-echo-chaincode
+peer chaincode instantiate -o orderer.example.com:7050 --tls true --cafile $ORDERER_CA -C $CHANNEL_NAME -n mycc -l golang -v 1.0 -c '{"Args":["init","1"]}' -P "OR ('Org0MSP.member', 'Org1MSP.member','Org2MSP.member')"
+```
