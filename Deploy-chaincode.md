@@ -161,6 +161,11 @@ peer chaincode query -n $CHAINCODENAME -c '{"Args":["query","a"]}' -C $CHANNELNA
 New
 
 ```bash
+cd /opt/gopath/src
+go get github.com/hyperledger/fabric-chaincode-go/shim
+go get github.com/hyperledger/fabric-protos-go/peer
+go get github.com/satori/go.uuid
+git clone https://github.com/thesixnetwork/six-echo-chaincode.git
 export CHANNELNAME=mychannel;
 export CHAINCODENAME=echo_asset;
 export CHAINCODEVERSION=1.0
@@ -168,7 +173,37 @@ export ORDERER_CA=/opt/gopath/src/github.com/hyperledger/fabric/peer/crypto/orde
 export PEER0_ORG1_CA=/opt/gopath/src/github.com/hyperledger/fabric/peer/crypto/peerOrganizations/org1.example.com/peers/peer0.org1.example.com/tls/ca.crt
 export PEER0_ORG2_CA=/opt/gopath/src/github.com/hyperledger/fabric/peer/crypto/peerOrganizations/org2.example.com/peers/peer0.org2.example.com/tls/ca.crt
 export PEER0_ORG3_CA=/opt/gopath/src/github.com/hyperledger/fabric/peer/crypto/peerOrganizations/org3.example.com/peers/peer0.org3.example.com/tls/ca.crt
+
+CORE_PEER_LOCALMSPID="Org1MSP"
+CORE_PEER_TLS_ROOTCERT_FILE=$PEER0_ORG1_CA
+CORE_PEER_MSPCONFIGPATH=/opt/gopath/src/github.com/hyperledger/fabric/peer/crypto/peerOrganizations/org1.example.com/users/Admin@org1.example.com/msp
+CORE_PEER_ADDRESS=peer0.org1.example.com:7051
 peer chaincode install -n $CHAINCODENAME -v $CHAINCODEVERSION -l golang -p six-echo-chaincode
+
+CORE_PEER_LOCALMSPID="Org1MSP"
+CORE_PEER_TLS_ROOTCERT_FILE=$PEER0_ORG1_CA
+CORE_PEER_MSPCONFIGPATH=/opt/gopath/src/github.com/hyperledger/fabric/peer/crypto/peerOrganizations/org1.example.com/users/Admin@org1.example.com/msp
+CORE_PEER_ADDRESS=peer1.org1.example.com:7051
+peer chaincode install -n $CHAINCODENAME -v $CHAINCODEVERSION -l golang -p six-echo-chaincode
+
+CORE_PEER_LOCALMSPID="Org2MSP"
+CORE_PEER_TLS_ROOTCERT_FILE=$PEER0_ORG2_CA
+CORE_PEER_MSPCONFIGPATH=/opt/gopath/src/github.com/hyperledger/fabric/peer/crypto/peerOrganizations/org2.example.com/users/Admin@org2.example.com/msp
+CORE_PEER_ADDRESS=peer0.org2.example.com:7051
+peer chaincode install -n $CHAINCODENAME -v $CHAINCODEVERSION -l golang -p six-echo-chaincode
+
+CORE_PEER_LOCALMSPID="Org2MSP"
+CORE_PEER_TLS_ROOTCERT_FILE=$PEER0_ORG2_CA
+CORE_PEER_MSPCONFIGPATH=/opt/gopath/src/github.com/hyperledger/fabric/peer/crypto/peerOrganizations/org2.example.com/users/Admin@org2.example.com/msp
+CORE_PEER_ADDRESS=peer1.org2.example.com:7051
+peer chaincode install -n $CHAINCODENAME -v $CHAINCODEVERSION -l golang -p six-echo-chaincode
+
+CORE_PEER_LOCALMSPID="Org1MSP"
+CORE_PEER_TLS_ROOTCERT_FILE=$PEER0_ORG1_CA
+CORE_PEER_MSPCONFIGPATH=/opt/gopath/src/github.com/hyperledger/fabric/peer/crypto/peerOrganizations/org1.example.com/users/Admin@org1.example.com/msp
+CORE_PEER_ADDRESS=peer0.org1.example.com:7051
 peer chaincode instantiate -o orderer0.example.com:7050 --tls true --cafile $ORDERER_CA -C $CHANNELNAME -n $CHAINCODENAME -l golang -v 1.0 -c '{"Args":["init","1"]}' -P "OR ('Org0MSP.member', 'Org1MSP.member','Org2MSP.member')"
-peer chaincode invoke -o orderer0.example.com:7050 --tls true --cafile $ORDERER_CA -C $CHANNELNAME -n echo_asset --peerAddresses peer0.org1.example.com:7051 --tlsRootCertFiles $PEER0_ORG1_CA --peerAddresses peer0.org2.example.com:7051 --tlsRootCertFiles $PEER0_ORG2_CA -c '{"Args":["create", "echo", "{\"digest\": \"052082404,704885186,717855455,421797376,349816055,802166650,635339137,293238346,949751037,315707217,533118608,415067840,732065950,508393732,986303037,839323631,096905201,804190117,242061206,846585429,889283673,624099008,775600422,043956748,032828457,282608653,926221118,986601950,253701734,226678548,692164240,848864426,349301268,323487459,718820919,405333046,074551536,178107609,643428881,208047681,248995346,595143977,671851893,291401265,012810272,400498272,953368553,115433213,030553261,534488642,357476323,053543885,301562059,115971129,856177450,011016720,447079644,243154307,078462811,984282624,226545584,670885286,959353659,427805484,796904985,323752167,974340431,590113209,536990474,487920767,087455496,917153155,206104025,054896458,464022707,363384803,418807476,203909907,038338607,779250571,501970224,102400169,357937902,158480746,852303910,332898688,939062921,764146664,634286943,783705569,008629179,708813657,526771220,860103080,674716091,911597337,761356081,247136216,627045955,462488428,387312037,256166421,289355726,782250345,996971346,568734867,940022998,236813090,132386174,550775996,479931676,825878162,267578745,051166304,014711229,690191528,246735926,236931507,548612179,786732611,508185315,713106376,933288124,428992034,838650935,495979701,383501184,133270259\", \"sha256\": \"9b70b1f92e68b680095ff9e5c7ff6ed678d99206b3a76cee2b366535bb6e090d\", \"size_file\": 7986, \"type\": \"TEXT\"}", "{\"print_time\": 1}", "{\"title\": \"Hyperledger - After check hit activity always see.\", \"image_url\": \"https://raw.githubusercontent.com/ianare/exif-samples/master/jpg/Canon_40D.jpg\", \"tags\": [\"watcharapon\"]}", "{\"isbn\": \"Cody Singleton\", \"author\": \"Amber Ford\", \"publisher\": \"Christine Long\", \"published_date\": 1574142753, \"language\": \"th\", \"number_of_pages\": \"100\"}", "{\"creator\": \"\", \"ref_creator\": \"\", \"owner\": \"\", \"ref_owner\": \"\"}"]}'
+
+
+peer chaincode invoke -o orderer0.example.com:7050 --tls true --cafile $ORDERER_CA -C $CHANNELNAME -n echo_asset --peerAddresses peer0.org1.example.com:7051 --tlsRootCertFiles $PEER0_ORG1_CA -c '{"Args":["create", "echo", "{\"digest\": \"737561822,281351780,127509044,009058877,323868317,341892460,449501993,372211318,897377204,152696184,889728675,402907116,369638554,374636679,106857338,171847174,164317962,077355413,097105797,097611923,823688581,562658972,838885760,119342979,753948289,479778731,152959646,607973479,017643184,352469082,538001417,870793595,993525948,092921616,937107635,279272768,078484574,990135603,383578877,117147756,389680451,183777850,924138744,049141708,890908187,792052692,873803866,624189012,446734679,776168939,721750048,093001467,620953239,463582496,768090856,454859001,148124619,209569549,454608635,612190846,980184990,902241898,697733599,882919074,736296795,837135642,703757918,408293518,626979069,991780370,727870982,825607335,384009039,943211530,157944315,439242272,467591733,560572445,486547434,828399429,216632572,935376177,751007368,631849503,297357533,376960845,893632674,951944112,489459475,846345851,272113698,112402771,370922926,834509297,180682765,325822632,178193028,026491321,486224641,939308595,332677931,797480266,766569877,418241104,254168128,052985927,653604837,492954360,450610211,521960804,142430237,093641768,733055721,364758545,004259574,119624924,248793545,393317389,648746468,430384241,483500229,146105884,425719755,617703601,420203272,724239368,051414319,348080747\", \"sha256\": \"9b70b1f92e68b680095ff9e5c7ff6ed678d99206b3a76cee2b366535bb6e090d\", \"size_file\": 7986, \"type\": \"TEXT\"}", "{\"print_time\": 1}", "{\"title\": \"Hyperledger - After check hit activity always see.\", \"image_url\": \"https://raw.githubusercontent.com/ianare/exif-samples/master/jpg/Canon_40D.jpg\", \"tags\": [\"watcharapon\"]}", "{\"isbn\": \"Cody Singleton\", \"author\": \"Amber Ford\", \"publisher\": \"Christine Long\", \"published_date\": 1574142753, \"language\": \"th\", \"number_of_pages\": \"100\"}", "{\"creator\": \"\", \"ref_creator\": \"\", \"owner\": \"\", \"ref_owner\": \"\"}"]}'
 ```
