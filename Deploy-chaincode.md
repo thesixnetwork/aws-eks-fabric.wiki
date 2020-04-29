@@ -232,7 +232,7 @@ peer chaincode install -n $CHAINCODENAME -v $CHAINCODEVERSION -l golang -p six-e
 CORE_PEER_LOCALMSPID="EchoMSP"
 CORE_PEER_TLS_ROOTCERT_FILE=$PEER0_ORG1_CA
 CORE_PEER_MSPCONFIGPATH=/opt/gopath/src/github.com/hyperledger/fabric/peer/crypto/peerOrganizations/echo.work/users/Admin@echo.work/msp
-CORE_PEER_ADDRESS=peer1.org1.example.com:7051
+CORE_PEER_ADDRESS=peer1.echo.work:7051
 peer chaincode install -n $CHAINCODENAME -v $CHAINCODEVERSION -l golang -p six-echo-chaincode
 
 CORE_PEER_LOCALMSPID="SnapMSP"
